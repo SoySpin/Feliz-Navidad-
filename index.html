@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para la niña más hermosa — Feliz Navidad 🎄</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond, Dancing Script y DM Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        night: '#0e1120',
+                        wine: '#2b0f18',
+                        wineDeep: '#1d0a10',
+                        crimson: '#8c1d32',
+                        burgundy: '#681424',
+                        cream: '#fbf4e8',
+                        creamSoft: '#f6ead6',
+                        champagne: '#e8cfa0',
+                        gold: '#d4af63',
+                        goldBright: '#f3dfad',
+                        ink: '#3a2326',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo navideño profundo: azul noche hacia vino tinto oscuro con destello cálido */
+        body {
+            background:
+                radial-gradient(circle at 18% 12%, rgba(212, 175, 99, 0.14), transparent 36%),
+                radial-gradient(circle at 82% 20%, rgba(140, 29, 50, 0.28), transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(212, 175, 99, 0.1), transparent 48%),
+                linear-gradient(160deg, #0d1122 0%, #1c101b 48%, #2a0f18 100%);
+            color: #fbf4e8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Canvas ligero para nieve y estrellas cálidas */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Pantalla del sobre inicial */
+        #envelope-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(212, 175, 99, 0.16), transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(140, 29, 50, 0.28), transparent 55%),
+                linear-gradient(165deg, #0b0f1e 0%, #1c0f19 52%, #2c1019 100%);
+            transition: opacity 0.85s ease, transform 0.85s ease;
+        }
+
+        #envelope-screen.opened {
+            opacity: 0;
+            transform: scale(1.06);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 304px;
+            height: 204px;
+            background: linear-gradient(145deg, #f5e6cc 0%, #e8d2ad 100%);
+            border-radius: 12px;
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.55),
+                0 0 0 1.5px rgba(212, 175, 99, 0.75),
+                0 0 36px rgba(212, 175, 99, 0.18);
+            cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 376px;
+                height: 248px;
+            }
+        }
+
+        .envelope:hover {
+            transform: translateY(-6px);
+            box-shadow:
+                0 28px 68px rgba(0, 0, 0, 0.6),
+                0 0 0 1.5px rgba(243, 223, 173, 0.9),
+                0 0 46px rgba(212, 175, 99, 0.28);
+        }
+
+        /* Solapa superior del sobre */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 152px solid transparent;
+            border-right: 152px solid transparent;
+            border-top: 118px solid #edd9b7;
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 5px 8px rgba(42, 15, 24, 0.25));
+        }
+
+        @media (min-width: 640px) {
+            .envelope-flap {
+                border-left-width: 188px;
+                border-right-width: 188px;
+                border-top-width: 140px;
+            }
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Bolsillo inferior/lateral del sobre */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-pocket::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-left: 152px solid #f0dfc2;
+            border-right: 152px solid #e7d0a8;
+            border-bottom: 112px solid #f8edd9;
+            border-top: 92px solid transparent;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-pocket::before {
+                border-left-width: 188px;
+                border-right-width: 188px;
+                border-bottom-width: 136px;
+                border-top-width: 112px;
+            }
+        }
+
+        /* Carta crema asomándose dentro del sobre */
+        .envelope-letter {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 14px;
+            height: 84%;
+            background: linear-gradient(180deg, #fffaf1 0%, #f7ebd7 100%);
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 99, 0.55);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+            transition: transform 0.85s cubic-bezier(0.34, 1.4, 0.64, 1) 0.25s;
+        }
+
+        .envelope.open .envelope-letter {
+            transform: translateY(-102px);
+        }
+
+        /* Sello de lacre rojo con corazón/estrella dorada */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -44%);
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #b52a45 0%, #8c1d32 52%, #5e1020 100%);
+            box-shadow:
+                0 8px 22px rgba(0, 0, 0, 0.45),
+                inset 0 2px 5px rgba(255, 210, 210, 0.28),
+                0 0 0 2px rgba(212, 175, 99, 0.55);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: sealPulse 2.4s ease-in-out infinite;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -44%) scale(0.55);
+        }
+
+        @keyframes sealPulse {
+            0%, 100% { transform: translate(-50%, -44%) scale(1); }
+            18% { transform: translate(-50%, -44%) scale(1.07); }
+            34% { transform: translate(-50%, -44%) scale(1); }
+            50% { transform: translate(-50%, -44%) scale(1.04); }
+        }
+
+        /* Contenido principal */
+        #main-content {
+            position: relative;
+            z-index: 10;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+
+        /* Tarjeta de carta estilo papel crema editorial */
+        .letter-paper {
+            background:
+                radial-gradient(circle at top right, rgba(212, 175, 99, 0.12), transparent 40%),
+                linear-gradient(180deg, #fcf5e9 0%, #f6e9d4 100%);
+            color: #3a2326;
+            border: 1.5px solid rgba(212, 175, 99, 0.65);
+            box-shadow:
+                0 24px 65px rgba(0, 0, 0, 0.42),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Marco interior fino dorado en la carta */
+        .letter-inner-border {
+            border: 1px solid rgba(140, 29, 50, 0.18);
+        }
+
+        /* Paneles oscuros translúcidos con filo dorado */
+        .velvet-panel {
+            background: linear-gradient(160deg, rgba(43, 15, 24, 0.76) 0%, rgba(18, 17, 32, 0.82) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 99, 0.36);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+        }
+
+        /* Animación de rotación de frases */
+        .reminder-card {
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .reminder-card.changing {
+            opacity: 0;
+            transform: translateY(8px) scale(0.97);
+        }
+
+        /* Tarjetas tipo regalo/ornamento que se voltean (3D flip) */
+        .promise-slot {
+            perspective: 1000px;
+            min-height: 196px;
+        }
+
+        .promise-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 196px;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .promise-slot.flipped .promise-inner {
+            transform: rotateY(180deg);
+        }
+
+        .promise-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .promise-front {
+            background: linear-gradient(145deg, rgba(140, 29, 50, 0.42) 0%, rgba(43, 15, 24, 0.88) 100%);
+            border: 1.5px solid rgba(212, 175, 99, 0.52);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+        }
+
+        .promise-front:hover {
+            border-color: rgba(243, 223, 173, 0.9);
+            box-shadow: 0 14px 30px rgba(212, 175, 99, 0.16);
+        }
+
+        .promise-back {
+            background: linear-gradient(160deg, #fcf5e9 0%, #f5e6cc 100%);
+            color: #3a2326;
+            border: 1.5px solid rgba(212, 175, 99, 0.78);
+            transform: rotateY(180deg);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+        }
+
+        /* Partículas de lluvia (corazones, estrellas doradas, copos) */
+        .celebration-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 120;
+            animation: celebrationFall linear forwards;
+            will-change: transform, opacity;
+        }
+
+        @keyframes celebrationFall {
+            0% {
+                transform: translateY(-25px) rotate(0deg) scale(0.85);
+                opacity: 1;
+            }
+            82% {
+                opacity: 0.95;
+            }
+            100% {
+                transform: translateY(105vh) rotate(420deg) scale(0.65);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/40 selection:text-ink">
+
+    <!-- Canvas ligero: nieve sutil y destellos dorados -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- PANTALLA 1: Sobre navideño elegante -->
+    <div id="envelope-screen">
+        <p class="font-serif italic text-goldBright text-lg sm:text-2xl mb-7 text-center tracking-wide drop-shadow">
+            Para la niña más hermosa — Feliz Navidad 🎄
+        </p>
+
+        <div class="envelope-wrapper">
+            <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Abrir carta navideña">
+                <div class="envelope-flap"></div>
+                <div class="envelope-letter px-4 text-center">
+                    <span class="text-xl mb-1 text-gold">✦</span>
+                    <p class="font-script text-2xl sm:text-3xl text-crimson">Para mi amor</p>
+                    <p class="font-serif italic text-xs sm:text-sm text-ink/75 mt-1">Con todo mi corazón, en esta Navidad</p>
+                </div>
+                <div class="envelope-pocket"></div>
+
+                <!-- Sello de lacre rojo con corazón/estrella dorada -->
+                <div class="wax-seal" aria-hidden="true">
+                    <svg class="w-8 h-8 text-goldBright fill-current drop-shadow" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <button id="open-btn" class="mt-9 px-7 py-2.5 rounded-full bg-gradient-to-r from-[#8c1d32] to-[#681424] text-goldBright font-medium text-sm border border-gold/60 shadow-lg hover:brightness-110 transition active:scale-95">
+            Toca el sello para abrir ✨
+        </button>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main id="main-content" class="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 opacity-0 pointer-events-none">
+
+        <!-- 2. CARTA PRINCIPAL DESPLEGADA -->
+        <section class="letter-paper rounded-3xl p-4 sm:p-6 mb-8 relative">
+            <div class="letter-inner-border rounded-2xl px-5 py-8 sm:px-10 sm:py-11 relative">
+
+                <!-- Botón discreto para editar -->
+                <button id="edit-toggle-btn" title="Editar nombre, mensaje o firma" class="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-medium text-ink/60 hover:text-crimson hover:bg-crimson/10 border border-transparent hover:border-crimson/25 transition flex items-center gap-1">
+                    <span>✏️</span>
+                    <span class="hidden sm:inline">Editar</span>
+                </button>
+
+                <!-- Encabezado navideño -->
+                <div class="text-center mb-6">
+                    <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-crimson/85 mb-3">
+                        <span>✦</span> Navidad · 2026 <span>✦</span>
+                    </span>
+                    <h1 id="display-title" class="font-script text-4xl sm:text-5xl text-crimson leading-tight">
+                        Para mi amor, en esta Navidad...
+                    </h1>
+                    <div class="flex items-center justify-center gap-3 mt-4">
+                        <span class="w-12 h-px bg-gradient-to-r from-transparent to-gold"></span>
+                        <span class="text-gold text-sm">❄</span>
+                        <span class="w-12 h-px bg-gradient-to-l from-transparent to-gold"></span>
+                    </div>
+                </div>
+
+                <!-- Cuerpo íntimo de la carta -->
+                <div id="display-message" class="font-serif text-[1.22rem] sm:text-[1.35rem] leading-[1.82] text-ink/95 space-y-4 max-w-2xl mx-auto whitespace-pre-line">
+Hoy solo quiero detener un segundo el ruido de todo y escribirte desde lo más sincero de mi corazón, porque tú eres la niña más hermosa que ha llegado a mi vida.
+
+Gracias por ser la mujer por quien acepté que debía trabajar en mí mismo, crecer y ser cada día una mejor versión. No por obligación, sino porque tú mereces lo mejor: estabilidad, paz, cuidado y un amor limpio que te haga sentir segura siempre.
+
+Quiero hacerte sentir la mujer más importante del mundo, porque exactamente eso eres para mí. Nunca quiero que sientas que tienes que competir con nadie, ni que dudes de tu lugar en mi vida.
+
+Yo sé perfectamente que eres fuerte y que puedes con todo sola... pero aun así, quiero que tengas la certeza de que nunca estás sola. Que tu camino siempre tendrá mi compañía, en las buenas y en las malas. Y si algún día el mundo entero se pusiera en nuestra contra, yo estaría en contra del mundo entero con tal de verte avanzar, brillar y ser feliz.
+
+Feliz Navidad, mi amor. Gracias por existir y por ser mi mejor regalo.</div>
+
+                <!-- Firma -->
+                <div class="mt-8 text-right max-w-2xl mx-auto pr-1">
+                    <p id="display-signature" class="font-script text-3xl sm:text-4xl text-crimson">
+                        Con todo mi amor, siempre tuyo
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LO QUE SIEMPRE QUIERO RECORDARTE -->
+        <section class="velvet-panel rounded-3xl p-6 sm:p-8 mb-8 text-center">
+            <h2 class="font-script text-3xl sm:text-4xl text-goldBright mb-2">
+                Lo que siempre quiero recordarte
+            </h2>
+            <p class="text-xs sm:text-sm text-cream/75 mb-6">
+                Toca la tarjeta o el botón para leer una promesa más
+            </p>
+
+            <div id="reminder-card" role="button" tabindex="0" class="reminder-card cursor-pointer rounded-2xl px-6 py-8 sm:px-8 sm:py-9 bg-gradient-to-br from-[#3b1522]/85 to-[#1b1629]/85 border border-gold/45 min-h-[152px] flex flex-col items-center justify-center mb-5 shadow-inner">
+                <span id="reminder-icon" class="text-2xl mb-3">👑</span>
+                <p id="reminder-text" class="font-serif italic text-xl sm:text-2xl text-cream leading-relaxed max-w-xl">
+                    "No tienes que competir con nadie. Tu lugar en mi vida es único, firme y solo tuyo."
+                </p>
+                <span id="reminder-counter" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne/80 mt-4">
+                    1 de 8
+                </span>
+            </div>
+
+            <button id="next-reminder-btn" class="px-7 py-2.5 rounded-full bg-gradient-to-r from-[#d4af63] to-[#b99142] text-ink font-semibold text-sm shadow-lg hover:brightness-105 transition active:scale-95">
+                Leer otro recordatorio ✦
+            </button>
+        </section>
+
+        <!-- 4. BOTÓN DE ABRAZO DE NAVIDAD -->
+        <section class="velvet-panel rounded-3xl p-6 sm:p-8 mb-8 text-center">
+            <h2 class="font-script text-3xl sm:text-4xl text-goldBright mb-2">
+                Un abrazo de Navidad
+            </h2>
+            <p class="text-sm text-cream/80 max-w-md mx-auto mb-6">
+                Para cuando quieras sentir que te abrazo fuerte, cerquita y en calma.
+            </p>
+
+            <button id="hug-btn" class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-[#8c1d32] to-[#681424] border border-gold/70 text-goldBright font-semibold text-base shadow-xl hover:brightness-110 transition active:scale-95">
+                <span class="text-2xl group-hover:scale-125 transition-transform">🎄</span>
+                <span>Recibir un abrazo de Navidad</span>
+            </button>
+
+            <div id="hug-message" class="mt-5 min-h-[30px] font-serif italic text-lg sm:text-xl text-goldBright opacity-0 transition-opacity duration-500"></div>
+        </section>
+
+        <!-- 5. MIS PROMESAS PARA TI (3 tarjetas flip tipo regalo) -->
+        <section class="velvet-panel rounded-3xl p-6 sm:p-8 mb-10">
+            <div class="text-center mb-6">
+                <h2 class="font-script text-3xl sm:text-4xl text-goldBright mb-2">
+                    Mis promesas para ti
+                </h2>
+                <p class="text-xs sm:text-sm text-cream/75">
+                    Toca cada regalo para revelar lo que prometo cuidar contigo
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Promesa 1 -->
+                <div class="promise-slot" role="button" tabindex="0" aria-label="Revelar promesa: Mi lealtad">
+                    <div class="promise-inner">
+                        <div class="promise-face promise-front">
+                            <span class="text-3xl mb-2">🎁</span>
+                            <h3 class="font-serif text-xl font-semibold text-goldBright">Mi lealtad</h3>
+                            <span class="text-[11px] uppercase tracking-widest text-cream/65 mt-3">Toca para abrir</span>
+                        </div>
+                        <div class="promise-face promise-back">
+                            <span class="text-gold text-sm mb-1">✦</span>
+                            <h3 class="font-serif text-lg font-bold text-crimson mb-1">Mi lealtad</h3>
+                            <p class="font-serif text-[0.98rem] leading-snug text-ink/90">
+                                Elegirte con respeto, claridad y firmeza. Que nunca tengas que dudar de mi amor ni competir por mi atención.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Promesa 2 -->
+                <div class="promise-slot" role="button" tabindex="0" aria-label="Revelar promesa: Mi apoyo incondicional">
+                    <div class="promise-inner">
+                        <div class="promise-face promise-front">
+                            <span class="text-3xl mb-2">✨</span>
+                            <h3 class="font-serif text-xl font-semibold text-goldBright">Mi apoyo incondicional</h3>
+                            <span class="text-[11px] uppercase tracking-widest text-cream/65 mt-3">Toca para abrir</span>
+                        </div>
+                        <div class="promise-face promise-back">
+                            <span class="text-gold text-sm mb-1">✦</span>
+                            <h3 class="font-serif text-lg font-bold text-crimson mb-1">Mi apoyo</h3>
+                            <p class="font-serif text-[0.98rem] leading-snug text-ink/90">
+                                Estar a tu lado en las buenas y en las malas. Aunque el mundo se ponga en contra, yo camino contigo para que avances.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Promesa 3 -->
+                <div class="promise-slot" role="button" tabindex="0" aria-label="Revelar promesa: Construir contigo">
+                    <div class="promise-inner">
+                        <div class="promise-face promise-front">
+                            <span class="text-3xl mb-2">🕯️</span>
+                            <h3 class="font-serif text-xl font-semibold text-goldBright">Construir contigo</h3>
+                            <span class="text-[11px] uppercase tracking-widest text-cream/65 mt-3">Toca para abrir</span>
+                        </div>
+                        <div class="promise-face promise-back">
+                            <span class="text-gold text-sm mb-1">✦</span>
+                            <h3 class="font-serif text-lg font-bold text-crimson mb-1">Construir contigo</h3>
+                            <p class="font-serif text-[0.98rem] leading-snug text-ink/90">
+                                Seguir trabajando en mí cada día para darte estabilidad, calma y un hogar emocional donde siempre estés en paz.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pie de página -->
+        <footer class="text-center pb-6 text-xs text-cream/60">
+            <p class="font-serif italic text-base text-champagne/90 mb-2">
+                Feliz Navidad, mi amor. Siempre en tu equipo. 🎄
+            </p>
+            <button id="replay-envelope-btn" class="underline decoration-gold/50 hover:text-goldBright transition">
+                Volver a cerrar el sobre
+            </button>
+        </footer>
+    </main>
+
+    <!-- MODAL PARA EDITAR LA CARTA -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="letter-paper rounded-3xl p-6 sm:p-7 max-w-lg w-full">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-script text-3xl text-crimson">Personaliza tu carta</h3>
+                <button id="close-edit-btn" class="text-ink/55 hover:text-crimson text-2xl leading-none" aria-label="Cerrar editor">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="input-title" class="block text-xs font-semibold uppercase tracking-wider text-ink/70 mb-1">Saludo</label>
+                    <input id="input-title" type="text" class="w-full rounded-xl border border-gold/55 bg-white/85 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-gold">
+                </div>
+                <div>
+                    <label for="input-message" class="block text-xs font-semibold uppercase tracking-wider text-ink/70 mb-1">Mensaje de la carta</label>
+                    <textarea id="input-message" rows="8" class="w-full rounded-xl border border-gold/55 bg-white/85 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-gold resize-none"></textarea>
+                </div>
+                <div>
+                    <label for="input-signature" class="block text-xs font-semibold uppercase tracking-wider text-ink/70 mb-1">Firma</label>
+                    <input id="input-signature" type="text" class="w-full rounded-xl border border-gold/55 bg-white/85 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-gold">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 mt-6">
+                <button id="cancel-edit-btn" class="px-4 py-2 rounded-full text-sm font-medium text-ink/70 hover:bg-crimson/10 transition">
+                    Cancelar
+                </button>
+                <button id="save-edit-btn" class="px-6 py-2 rounded-full bg-gradient-to-r from-[#8c1d32] to-[#681424] text-goldBright text-sm font-semibold shadow hover:brightness-110 transition">
+                    Guardar cambios ✦
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. NIEVE SUTIL Y ESTRELLAS CÁLIDAS (CANVAS LIGERO)
+        ========================================================= */
+        function initSnowCanvas() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = 0;
+            let height = 0;
+            let flakes = [];
+            let stars = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function createParticles() {
+                flakes = [];
+                stars = [];
+                const flakeCount = Math.min(48, Math.floor(window.innerWidth / 16));
+                const starCount = Math.min(28, Math.floor(window.innerWidth / 28));
+
+                for (let i = 0; i < flakeCount; i++) {
+                    flakes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 2.1 + 0.8,
+                        speedY: Math.random() * 0.55 + 0.2,
+                        speedX: Math.random() * 0.35 - 0.175,
+                        alpha: Math.random() * 0.5 + 0.2
+                    });
+                }
+
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: Math.random() * 1.6 + 0.6,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 0.02 + 0.008
+                    });
+                }
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Estrellas/luces doradas cálidas titilando
+                for (const s of stars) {
+                    s.phase += s.speed;
+                    const alpha = 0.2 + ((Math.sin(s.phase) + 1) / 2) * 0.55;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(243, 223, 173, ${alpha.toFixed(2)})`;
+                    ctx.fill();
+                }
+
+                // Copos de nieve muy sutiles
+                for (const f of flakes) {
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+                    if (f.y > height + 6) {
+                        f.y = -6;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 6) f.x = -6;
+                    if (f.x < -6) f.x = width + 6;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha.toFixed(2)})`;
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(render);
+            }
+
+            resize();
+            createParticles();
+            render();
+
+            window.addEventListener('resize', () => {
+                resize();
+                createParticles();
+            });
+        }
+
+        /* =========================================================
+           2. LLUVIA DE CELEBRACIÓN (CORAZONES, ESTRELLAS, COPOS)
+        ========================================================= */
+        function launchCelebration(emojis, count = 26) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const piece = document.createElement('span');
+                    piece.className = 'celebration-piece';
+                    piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    piece.style.left = Math.random() * 100 + 'vw';
+                    piece.style.top = '-28px';
+                    piece.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                    piece.style.animationDuration = (Math.random() * 1.9 + 2.3) + 's';
+                    document.body.appendChild(piece);
+                    setTimeout(() => piece.remove(), 4400);
+                }, i * 48);
+            }
+        }
+
+        /* =========================================================
+           3. SOBRE NAVIDEÑO INTERACTIVO
+        ========================================================= */
+        const envelopeScreen = document.getElementById('envelope-screen');
+        const envelope = document.getElementById('envelope');
+        const openBtn = document.getElementById('open-btn');
+        const mainContent = document.getElementById('main-content');
+        const replayEnvelopeBtn = document.getElementById('replay-envelope-btn');
+
+        function openEnvelope() {
+            if (envelope.classList.contains('open')) return;
+            envelope.classList.add('open');
+            launchCelebration(['✨', '⭐', '❄️', '❤️'], 22);
+
+            setTimeout(() => {
+                envelopeScreen.classList.add('opened');
+                mainContent.classList.remove('opacity-0', 'pointer-events-none');
+                mainContent.classList.add('opacity-100');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 950);
+        }
+
+        envelope.addEventListener('click', openEnvelope);
+        envelope.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+        });
+        openBtn.addEventListener('click', openEnvelope);
+
+        replayEnvelopeBtn.addEventListener('click', () => {
+            envelope.classList.remove('open');
+            envelopeScreen.classList.remove('opened');
+            mainContent.classList.add('opacity-0', 'pointer-events-none');
+            mainContent.classList.remove('opacity-100');
+        });
+
+        /* =========================================================
+           4. LO QUE SIEMPRE QUIERO RECORDARTE
+        ========================================================= */
+        const reminders = [
+            { icon: '👑', text: '"No tienes que competir con nadie. Tu lugar en mi vida es único, firme y solo tuyo."' },
+            { icon: '🤍', text: '"Nunca estás sola. Sé que puedes con todo, pero mi mano siempre va a estar ahí para caminar contigo."' },
+            { icon: '🌟', text: '"Estoy profundamente orgulloso de la mujer que eres y de todo lo que logras cada día."' },
+            { icon: '🏡', text: '"Mi lugar favorito no es un sitio en el mapa: eres tú, tu paz y tu sonrisa."' },
+            { icon: '🛡️', text: '"Incluso si el mundo se pusiera en contra, yo estoy de tu lado para verte avanzar."' },
+            { icon: '✨', text: '"Voy a seguir trabajando en mí y creciendo para darte la estabilidad y el amor que mereces."' },
+            { icon: '🎄', text: '"Eres la mujer más importante de mi vida y mi mejor regalo en esta y todas las Navidades."' },
+            { icon: '❤️', text: '"En las buenas, en las malas y en los días grises: siempre cuenta conmigo."' }
+        ];
+
+        let reminderIndex = 0;
+        const reminderCard = document.getElementById('reminder-card');
+        const reminderIcon = document.getElementById('reminder-icon');
+        const reminderText = document.getElementById('reminder-text');
+        const reminderCounter = document.getElementById('reminder-counter');
+        const nextReminderBtn = document.getElementById('next-reminder-btn');
+
+        function showNextReminder() {
+            reminderIndex = (reminderIndex + 1) % reminders.length;
+            reminderCard.classList.add('changing');
+            setTimeout(() => {
+                const item = reminders[reminderIndex];
+                reminderIcon.textContent = item.icon;
+                reminderText.textContent = item.text;
+                reminderCounter.textContent = `${reminderIndex + 1} de ${reminders.length}`;
+                reminderCard.classList.remove('changing');
+            }, 260);
+        }
+
+        nextReminderBtn.addEventListener('click', showNextReminder);
+        reminderCard.addEventListener('click', showNextReminder);
+        reminderCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') showNextReminder();
+        });
+
+        /* =========================================================
+           5. BOTÓN DE ABRAZO DE NAVIDAD
+        ========================================================= */
+        const hugBtn = document.getElementById('hug-btn');
+        const hugMessage = document.getElementById('hug-message');
+        const hugTexts = [
+            'Aquí estoy contigo, mi amor. Un abrazo fuerte y calientito para ti. 🤍✨',
+            'Respira hondo… estás a salvo, eres amada y nunca vas a caminar sola. 🎄',
+            'Te mando todo mi cariño en este abrazo de Navidad. Feliz Navidad, niña hermosa. ❤️',
+            'En tus días buenos te celebro, y en los difíciles te abrazo el doble. ⭐'
+        ];
+        let hugIdx = 0;
+
+        hugBtn.addEventListener('click', () => {
+            launchCelebration(['❤️', '✨', '❄️', '⭐', '🤍'], 34);
+            hugMessage.style.opacity = '0';
+            setTimeout(() => {
+                hugMessage.textContent = hugTexts[hugIdx % hugTexts.length];
+                hugMessage.style.opacity = '1';
+                hugIdx++;
+            }, 150);
+        });
+
+        /* =========================================================
+           6. TARJETAS FLIP: MIS PROMESAS PARA TI
+        ========================================================= */
+        const promiseSlots = document.querySelectorAll('.promise-slot');
+        promiseSlots.forEach((slot) => {
+            const toggle = () => {
+                const opening = !slot.classList.contains('flipped');
+                slot.classList.toggle('flipped');
+                if (opening) {
+                    launchCelebration(['✨', '⭐', '❄️'], 12);
+                }
+            };
+            slot.addEventListener('click', toggle);
+            slot.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') toggle();
+            });
+        });
+
+        /* =========================================================
+           7. EDITOR DISCRETO DE LA CARTA (MODAL)
+        ========================================================= */
+        const editToggleBtn = document.getElementById('edit-toggle-btn');
+        const editModal = document.getElementById('edit-modal');
+        const closeEditBtn = document.getElementById('close-edit-btn');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        const saveEditBtn = document.getElementById('save-edit-btn');
+
+        const displayTitle = document.getElementById('display-title');
+        const displayMessage = document.getElementById('display-message');
+        const displaySignature = document.getElementById('display-signature');
+
+        const inputTitle = document.getElementById('input-title');
+        const inputMessage = document.getElementById('input-message');
+        const inputSignature = document.getElementById('input-signature');
+
+        function openEditModal() {
+            inputTitle.value = displayTitle.textContent.trim();
+            inputMessage.value = displayMessage.textContent.trim();
+            inputSignature.value = displaySignature.textContent.trim();
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+
+        editToggleBtn.addEventListener('click', openEditModal);
+        closeEditBtn.addEventListener('click', closeEditModal);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        saveEditBtn.addEventListener('click', () => {
+            if (inputTitle.value.trim()) displayTitle.textContent = inputTitle.value.trim();
+            if (inputMessage.value.trim()) displayMessage.textContent = inputMessage.value.trim();
+            if (inputSignature.value.trim()) displaySignature.textContent = inputSignature.value.trim();
+            closeEditModal();
+            launchCelebration(['✨', '❤️', '❄️'], 14);
+        });
+
+        /* Inicialización */
+        window.addEventListener('DOMContentLoaded', initSnowCanvas);
+    </script>
+</body>
+</html>
